@@ -71,22 +71,20 @@ static bool g_open = true;
         ImGui::End();
     }
     ImGui::Render();
-    ImGui_ImplMetal_RenderDrawData(ImGui::GetDrawData(), cmd, cmd, pass);
+    ImGui_ImplMetal_RenderDrawData(ImGui::GetDrawData(), cmd, pass);
     [cmd presentDrawable:drawable];
-    [cmd endOfEncode];
     [cmd commit];
 }
 - (void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)size {}
 @end
 
-// Toggle button: small floating circle, tap shows/hides panel.
-// Touch passthrough elsewhere so game input is untouched.
-@interface PassVC : UIViewController
+// Touch passthrough: hits outside ImGui controls fall through to the game.
+@interface PassView : UIView
 @end
-@implementation PassVC
+@implementation PassView
 - (UIView*)hitTest:(CGPoint)point withEvent:(UIEvent*)event {
     UIView* hit = [super hitTest:point withEvent:event];
-    return (hit == self.view) ? nil : hit;
+    return (hit == self) ? nil : hit;
 }
 @end
 
@@ -105,9 +103,13 @@ static void InstallOverlay(void) {
     win.backgroundColor = UIColor.clearColor;
     OverlayVC* vc = [[OverlayVC alloc] init];
     vc.view.backgroundColor = UIColor.clearColor;
-    PassVC* pass = [[PassVC alloc] init];
-    pass.view = vc.view;
-    win.rootViewController = pass;
+    // swap root view class to passthrough view, keeping MTKView subview
+    UIView* inner = vc.view.subviews.firstObject;
+    PassView* pv = [[PassView alloc] initWithFrame:vc.view.bounds];
+    pv.backgroundColor = UIColor.clearColor;
+    if (inner) [pv addSubview:inner];
+    vc.view = pv;
+    win.rootViewController = vc;
     win.hidden = NO;
     // keep alive
     static UIWindow* keep;
