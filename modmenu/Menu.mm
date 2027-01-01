@@ -20,7 +20,7 @@ static Toggles g_t;
 static bool g_open = true;
 
 @interface OverlayVC : UIViewController <MTKViewDelegate>
-@property (nonatomic, strong) MTKView* view;
+@property (nonatomic, strong) UIView* view;
 @property (nonatomic, strong) id<MTLDevice> device;
 @property (nonatomic, strong) id<MTLCommandQueue> queue;
 @end
@@ -52,8 +52,6 @@ static bool g_open = true;
     MTLRenderPassDescriptor* pass = view.currentRenderPassDescriptor;
     if (!pass) return;
     id<MTLRenderCommandEncoder> enc = [cmd renderCommandEncoderWithDescriptor:pass];
-    [enc endEncoding];
-    // (pass reopened by ImGui backend below)
     ImGui_ImplMetal_NewFrame(pass);
     ImGui::NewFrame();
     if (g_open) {
@@ -71,7 +69,8 @@ static bool g_open = true;
         ImGui::End();
     }
     ImGui::Render();
-    ImGui_ImplMetal_RenderDrawData(ImGui::GetDrawData(), cmd, pass);
+    ImGui_ImplMetal_RenderDrawData(ImGui::GetDrawData(), cmd, enc);
+    [enc endEncoding];
     [cmd presentDrawable:drawable];
     [cmd commit];
 }
