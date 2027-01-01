@@ -1,0 +1,41 @@
+name: Build ModMenu dylib (no Mac needed)
+on:
+  push:
+    paths: ['modmenu/**', '.github/workflows/build-menu.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode + iOS SDK
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+          echo "SDK: $(xcrun --sdk iphoneos --show-sdk-path)"
+      - name: Fetch ImGui (Metal backend)
+        run: |
+          git clone --depth 1 https://github.com/ocornut/imgui.git third_party/imgui
+      - name: Build ModMenu.dylib (arm64, iOS)
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          TARGET=arm64-apple-ios13.0
+          clang++ -arch arm64 -target $TARGET -isysroot $SDK \
+            -dynamiclib -O2 -std=c++17 -fobjc-arc \
+            -framework Foundation -framework UIKit -framework Metal -framework MetalKit -framework QuartzCore \
+            -install_name @rpath/ModMenu.dylib \
+            -o ModMenu.dylib \
+            modmenu/Menu.mm \
+            third_party/imgui/imgui.cpp \
+            third_party/imgui/imgui_draw.cpp \
+            third_party/imgui/imgui_tables.cpp \
+            third_party/imgui/imgui_widgets.cpp \
+            third_party/imgui/backends/imgui_impl_metal.mm
+          file ModMenu.dylib
+          otool -L ModMenu.dylib
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModMenu-dylib
+          path: ModMenu.dylib
