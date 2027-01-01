@@ -7,7 +7,7 @@ Usage: python tools/inject_dylib.py <ModMenu.dylib> [ipa]
 """
 import struct, pathlib, shutil, zipfile, sys
 
-DYLIB_NAME = "ModMenu.dylib"
+DYLIB_NAME = "FFRender.dylib"
 LC_LOAD_DYLIB = 0xC
 
 def inject(macho: pathlib.Path):

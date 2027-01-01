@@ -25,18 +25,19 @@ jobs:
             -dynamiclib -O2 -std=c++17 -fobjc-arc \
             -Ithird_party/imgui -Ithird_party/imgui/backends \
             -framework Foundation -framework UIKit -framework Metal -framework MetalKit -framework QuartzCore \
-            -install_name @rpath/ModMenu.dylib \
-            -o ModMenu.dylib \
+            -install_name @rpath/FFRender.dylib \
+            -o FFRender.dylib \
             modmenu/Menu.mm \
             third_party/imgui/imgui.cpp \
             third_party/imgui/imgui_draw.cpp \
             third_party/imgui/imgui_tables.cpp \
             third_party/imgui/imgui_widgets.cpp \
             third_party/imgui/backends/imgui_impl_metal.mm
-          file ModMenu.dylib
-          otool -L ModMenu.dylib
+          strip -x FFRender.dylib
+          file FFRender.dylib
+          otool -L FFRender.dylib
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ModMenu-dylib
-          path: ModMenu.dylib
+          name: FFRender-dylib
+          path: FFRender.dylib
