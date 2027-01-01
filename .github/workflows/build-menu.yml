@@ -23,6 +23,7 @@ jobs:
           TARGET=arm64-apple-ios13.0
           clang++ -arch arm64 -target $TARGET -isysroot $SDK \
             -dynamiclib -O2 -std=c++17 -fobjc-arc \
+            -Ithird_party/imgui -Ithird_party/imgui/backends \
             -framework Foundation -framework UIKit -framework Metal -framework MetalKit -framework QuartzCore \
             -install_name @rpath/ModMenu.dylib \
             -o ModMenu.dylib \
